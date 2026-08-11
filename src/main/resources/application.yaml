@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: payment-platform
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payment_platform
+    username: postgres
+    password: ahmed
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
