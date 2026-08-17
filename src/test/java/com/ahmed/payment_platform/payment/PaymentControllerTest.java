@@ -4,14 +4,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -72,4 +75,30 @@ public class PaymentControllerTest {
         // Validation failed before business logic — service must not run
         verify(paymentService, never()).createPayment(any());
     }
+
+    @Test
+    void getPaymentStatus_exists_returnsCreatedStatus() throws Exception{
+
+        when(paymentService.getPaymentStatus(1L))
+                .thenReturn(new PaymentStatusResponseBody(1L, PaymentStatus.CREATED));
+
+        mockMvc.perform(get("/api/v1/payments/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paymentId").value(1))
+                .andExpect(jsonPath("$.status").value("CREATED"));
+    }
+
+    @Test
+    void getPaymentStatus_doesNotExists_notFound() throws Exception {
+        // Same behavior as the real service: missing payment → 404 exception
+        when(paymentService.getPaymentStatus(999L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+
+        mockMvc.perform(get("/api/v1/payments/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Payment not found"));
+    }
+
+
 }
