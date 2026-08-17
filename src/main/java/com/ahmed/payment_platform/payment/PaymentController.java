@@ -12,13 +12,13 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
     @PostMapping
-    public String createPayment(@Valid @RequestBody PaymentRequestBody paymentRequestBody) {
+    public PaymentResponseBody createPayment(@Valid @RequestBody PaymentRequestBody paymentRequestBody) {
         return paymentService.createPayment(paymentRequestBody);
     }
 
-    @GetMapping
-    public String getPaymentStatus() {
-        return paymentService.getPaymentStatus();
+    @GetMapping("/{paymentId}")
+    public PaymentStatusResponseBody getPaymentStatus(@PathVariable Long paymentId) {
+        return paymentService.getPaymentStatus(paymentId);
     }
 
 }
