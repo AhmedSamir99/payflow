@@ -14,7 +14,7 @@ public class PaymentRequestBody {
     private Long orderId;
 
     @NotNull
-    @DecimalMin(value = "0.1", message = "Amount must be greater than 0")
+    @DecimalMin(value = "0.01", message = "Amount must be greater than 0")
     private BigDecimal amount;
 
     @NotBlank
