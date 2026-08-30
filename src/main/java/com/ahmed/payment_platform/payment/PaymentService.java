@@ -1,7 +1,9 @@
 package com.ahmed.payment_platform.payment;
 
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -13,6 +15,7 @@ public class PaymentService {
         this.paymentRepository = paymentRepository;
     }
 
+    @Transactional
     public PaymentResponseBody createPayment(PaymentRequestBody paymentRequestBody) {
         Payment payment = new Payment();
         payment.setMerchantId(paymentRequestBody.getMerchantId());
@@ -25,6 +28,7 @@ public class PaymentService {
         return toResponse(savedPayment);
     }
 
+    @Transactional(readOnly = true)
     public PaymentResponseBody getPaymentStatus(Long paymentId) {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
