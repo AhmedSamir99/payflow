@@ -6,11 +6,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PaymentService {
+
     private final PaymentRepository paymentRepository;
 
     public PaymentService(PaymentRepository paymentRepository) {
         this.paymentRepository = paymentRepository;
     }
+
     public PaymentResponseBody createPayment(PaymentRequestBody paymentRequestBody) {
         Payment payment = new Payment();
         payment.setMerchantId(paymentRequestBody.getMerchantId());
@@ -18,13 +20,19 @@ public class PaymentService {
         payment.setAmount(paymentRequestBody.getAmount());
         payment.setCurrency(paymentRequestBody.getCurrency());
         payment.setStatus(PaymentStatus.CREATED);
-        Long paymentId = paymentRepository.save(payment).getId();
-        return new PaymentResponseBody(paymentId, PaymentStatus.CREATED);
+
+        Payment savedPayment = paymentRepository.save(payment);
+        return toResponse(savedPayment);
     }
-    public PaymentStatusResponseBody getPaymentStatus(Long paymentId) {
+
+    public PaymentResponseBody getPaymentStatus(Long paymentId) {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
-        return new PaymentStatusResponseBody(
+        return toResponse(payment);
+    }
+
+    private PaymentResponseBody toResponse(Payment payment) {
+        return new PaymentResponseBody(
                 payment.getId(),
                 payment.getMerchantId(),
                 payment.getOrderId(),
@@ -33,5 +41,4 @@ public class PaymentService {
                 payment.getStatus()
         );
     }
-
 }
