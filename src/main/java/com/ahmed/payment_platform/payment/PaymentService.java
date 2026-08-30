@@ -24,7 +24,14 @@ public class PaymentService {
     public PaymentStatusResponseBody getPaymentStatus(Long paymentId) {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
-        return new PaymentStatusResponseBody(payment.getId(), payment.getStatus());
+        return new PaymentStatusResponseBody(
+                payment.getId(),
+                payment.getMerchantId(),
+                payment.getOrderId(),
+                payment.getAmount(),
+                payment.getCurrency(),
+                payment.getStatus()
+        );
     }
 
 }

@@ -10,6 +10,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -77,14 +79,24 @@ public class PaymentControllerTest {
     }
 
     @Test
-    void getPaymentStatus_exists_returnsCreatedStatus() throws Exception{
-
+    void getPaymentStatus_exists_returnsCreatedStatus() throws Exception {
         when(paymentService.getPaymentStatus(1L))
-                .thenReturn(new PaymentStatusResponseBody(1L, PaymentStatus.CREATED));
+                .thenReturn(new PaymentStatusResponseBody(
+                        1L,
+                        100L,
+                        5001L,
+                        new BigDecimal("750.00"),
+                        "EGP",
+                        PaymentStatus.CREATED
+                ));
 
         mockMvc.perform(get("/api/v1/payments/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentId").value(1))
+                .andExpect(jsonPath("$.merchantId").value(100))
+                .andExpect(jsonPath("$.orderId").value(5001))
+                .andExpect(jsonPath("$.amount").value(750.00))
+                .andExpect(jsonPath("$.currency").value("EGP"))
                 .andExpect(jsonPath("$.status").value("CREATED"));
     }
 
