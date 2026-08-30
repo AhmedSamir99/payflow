@@ -55,7 +55,7 @@ public class PaymentControllerTest {
         mockMvc.perform(post("/api/v1/payments")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.paymentId").value(1))
                 .andExpect(jsonPath("$.merchantId").value(100))
                 .andExpect(jsonPath("$.orderId").value(5001))

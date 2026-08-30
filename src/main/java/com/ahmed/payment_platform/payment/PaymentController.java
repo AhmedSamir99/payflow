@@ -1,6 +1,8 @@
 package com.ahmed.payment_platform.payment;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,8 +16,10 @@ public class PaymentController {
     }
 
     @PostMapping
-    public PaymentResponseBody createPayment(@Valid @RequestBody PaymentRequestBody paymentRequestBody) {
-        return paymentService.createPayment(paymentRequestBody);
+    public ResponseEntity<PaymentResponseBody> createPayment(
+            @Valid @RequestBody PaymentRequestBody paymentRequestBody) {
+        PaymentResponseBody body = paymentService.createPayment(paymentRequestBody);
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
     @GetMapping("/{paymentId}")
