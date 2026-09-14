@@ -4,5 +4,7 @@ public enum PaymentStatus {
     CREATED,
     PROCESSING,
     SUCCESS,
-    FAILED
+    FAILED,
+    RETRYING,
+    DLQ
 }
